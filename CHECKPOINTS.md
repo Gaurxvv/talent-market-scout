@@ -14,3 +14,22 @@
   - `.env` and `*.pdf` confirmed git-ignored; `.env.example` exists.
 - **Assumptions:**
   - Used a local `.venv` (Python 3.12.10) for isolation; `.venv/` is in `.gitignore`.
+
+## CP1 — Graph compiles (Phase 1)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -c "from scout.graph import compile_graph; g = compile_graph(); print(g.get_graph().draw_mermaid())"` and `test_cp1_graph_compiles_with_mermaid`.
+- **Results:** Compiled with `MemorySaver`. Mermaid diagram includes all 10 nodes (`intake`, `check_clarity`, `ask_user`, `apply_answers`, `plan_search`, `fetch_postings`, `broaden_search`, `analyse_batch`, `merge_analysis`, `write_brief`) and both conditional edges. Every field in `ScoutState`, `HiringRequest`, and `SearchPlan` has an inline one-line comment.
+
+## CP2 🛑 — Pause and resume work (Phase 1)
+- **Status:** PASSED (mocked LLM & Adzuna HTTP; `.env` not yet populated for live run)
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest -v` (`test_cp2_ambiguous_request_pauses_and_resumes_on_same_thread`, `test_cp2_clarification_cap_prevents_infinite_loop`).
+- **Results:**
+  - `"Engineer, Texas"` paused at `interrupt()` with `type="clarification"` and 2 questions.
+  - A different `thread_id` had empty state and did not resume the paused run.
+  - `Command(resume=user_answers)` on the same `thread_id` resumed cleanly, recorded `answers` and `Ask/Answered` in `run_notes`, updated `HiringRequest` to `Software Engineer` in `Austin, TX`, and produced a `MarketBrief`.
+  - Clarification cap (`MAX_CLARIFY_ROUNDS = 2`) prevented infinite looping on vague answers.
+
+## CP3 — Clear request skips pause (Phase 1)
+- **Status:** PASSED (mocked LLM & Adzuna HTTP)
+- **What ran:** `test_cp3_clear_request_skips_pause` in `tests/test_phase1_hitl.py`.
+- **Results:** `"Data Analyst, Bangalore"` inferred `country_code="in"`, produced no `__interrupt__`, flowed straight to `plan_search` -> `fetch_postings`, and returned 18 trimmed postings.

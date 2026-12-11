@@ -531,10 +531,10 @@ Before submitting, the owner runs the agent on **three roles they have never tes
 
 ## 15. Definition of done
 
-- [ ] `StateGraph` with a typed state you can explain field by field
-- [ ] `interrupt()` + `Command(resume=...)` + `MemorySaver`, resumed on the same `thread_id`
-- [ ] Two conditional edges: clarify-or-skip and enough-or-broaden (max 2)
-- [ ] `@tool` Adzuna function bound to the model
+- [x] `StateGraph` with a typed state you can explain field by field (`src/scout/state.py`, `src/scout/graph.py`)
+- [x] `interrupt()` + `Command(resume=...)` + `MemorySaver`, resumed on the same `thread_id` (`ask_user` + `cli.py`)
+- [ ] Two conditional edges: clarify-or-skip and enough-or-broaden (max 2) *(wired in `graph.py`; `test_routing.py` & Phase 2 fetch loop pending)*
+- [x] `@tool` Adzuna function bound to the model *(implemented in `src/scout/tools/adzuna.py`; LLM tool-calling loop in Phase 2)*
 - [ ] Pydantic structured output for the brief (no free-text parsing)
 - [ ] All stats computed in Python and traceable to postings
 - [ ] Confidence tags with documented thresholds
@@ -543,7 +543,7 @@ Before submitting, the owner runs the agent on **three roles they have never tes
 - [ ] Two sample runs in `samples/`
 - [ ] README, `.env.example`, `WRITEUP.md`, no secrets, assessment PDF not committed
 - [ ] Meaningful commit history (one commit per phase or sub-feature)
-- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git
+- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git *(CP0–CP3 passed)*
 - [ ] `WALKTHROUGH.md` written and the owner can explain every item in it
 - [ ] Final live-interview rehearsal on three unseen roles completed
 
