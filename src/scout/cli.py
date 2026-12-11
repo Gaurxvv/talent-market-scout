@@ -12,6 +12,7 @@ from langgraph.types import Command
 
 from scout.config import ConfigError, load_settings
 from scout.graph import compile_graph
+from scout.nodes.brief import render_markdown
 from scout.state import HiringRequest
 
 
@@ -77,8 +78,15 @@ def run_cli(role: str | None = None, location: str | None = None, out_dir: str =
     (out_path / "brief.json").write_text(
         json.dumps(brief.model_dump(), indent=2), encoding="utf-8"
     )
+    final_req = result.get("request")
+    md_text = render_markdown(
+        brief,
+        role=final_req.role if final_req else role,
+        location=final_req.location if final_req else location,
+    )
+    (out_path / "brief.md").write_text(md_text, encoding="utf-8")
     print(f"\nThread: {thread_id}")
-    print(brief.summary)
+    print(md_text)
     return 0
 
 

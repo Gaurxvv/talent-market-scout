@@ -68,3 +68,13 @@
 - **Status:** PASSED
 - **What ran:** `.\.venv\Scripts\python.exe -m pytest tests/test_phase3_batching.py -v`
 - **Results:** 450 fixture postings split into 9 batches of 50 via `Send`, merged into `relevant_count == 450`. Single batch failure skipped gracefully with a run note without aborting the run.
+
+## CP10 — Structured output holds (Phase 4)
+- **Status:** PASSED
+- **What ran:** `test_cp10_malformed_llm_retries_then_uses_fallback_model` and `test_cp10_all_llm_failures_degrade_to_deterministic_brief` in `tests/test_phase4_brief.py`.
+- **Results:** Primary LLM failures retried 2x via `tenacity`, then switched to `FALLBACK_LLM_MODEL`. When all LLM calls failed, `write_brief` degraded cleanly to the deterministic narrative and recorded the failure in `run_notes.failures`.
+
+## CP11 🛑 — Numbers trace back (Phase 4)
+- **Status:** PASSED
+- **What ran:** `test_cp11_every_number_in_markdown_traces_back_to_analysis` in `tests/test_phase4_brief.py`.
+- **Results:** Verified `brief.json` validates against `MarketBrief`, every insight carries a valid `confidence` tag and `supporting_postings`, exactly one `hiring_outlook` is present, an injected rogue number (`999999`) was caught and stripped by `_sanitise_prose`, and **0 untraceable numbers** remained in `brief.md`.

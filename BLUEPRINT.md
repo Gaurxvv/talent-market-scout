@@ -535,15 +535,15 @@ Before submitting, the owner runs the agent on **three roles they have never tes
 - [x] `interrupt()` + `Command(resume=...)` + `MemorySaver`, resumed on the same `thread_id` (`ask_user` + `cli.py`)
 - [x] Two conditional edges: clarify-or-skip and enough-or-broaden (max 2) (`route_after_clarity`, `route_after_fetch`, `tests/test_routing.py`)
 - [x] `@tool` Adzuna function bound to the model (`src/scout/tools/adzuna.py`, `src/scout/nodes/fetch.py`)
-- [ ] Pydantic structured output for the brief (no free-text parsing)
-- [ ] All stats computed in Python and traceable to postings
-- [ ] Confidence tags with documented thresholds
-- [ ] JSON + Markdown brief with summary, insights, recommendations, outlook, run notes
+- [x] Pydantic structured output for the brief (no free-text parsing) (`src/scout/nodes/brief.py`, `src/scout/schemas.py`)
+- [x] All stats computed in Python and traceable to postings (`src/scout/analytics/`, `merge_analysis`)
+- [x] Confidence tags with documented thresholds (`src/scout/analytics/confidence.py`, `DECISIONS.md`)
+- [x] JSON + Markdown brief with summary, insights, recommendations, outlook, run notes (`write_brief`, `render_markdown`, `cli.py`)
 - [ ] Edge cases from §11 handled without crashing
 - [ ] Two sample runs in `samples/`
 - [ ] README, `.env.example`, `WRITEUP.md`, no secrets, assessment PDF not committed
 - [ ] Meaningful commit history (one commit per phase or sub-feature)
-- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git *(CP0–CP7 passed)*
+- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git *(CP0–CP11 passed)*
 - [ ] `WALKTHROUGH.md` written and the owner can explain every item in it
 - [ ] Final live-interview rehearsal on three unseen roles completed
 

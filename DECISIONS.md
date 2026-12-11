@@ -27,3 +27,8 @@ This file records design choices, trade-offs, and assumptions made during the bu
   - `Low`: `< 10` supporting postings.
 - **Salary normalisation (`src/scout/analytics/salary.py`)**: Annualises via `hour*2080`, `day*260`, `week*52`, `month*12`, `year*1`. Excludes `salary_is_predicted == "1"`, drops `< 1%` or `> 100x` median outliers, and withholds median/P25/P75 when `n_with_salary < 5`.
 - **Resilient batch extraction (`src/scout/nodes/analyse.py`)**: Retries primary LLM 2x via `tenacity`, falls back to `FALLBACK_LLM_MODEL` if set, and skips only the failing batch with a run note so `Send` fan-in never aborts the whole run.
+
+## Phase 4: Brief Generation, Traceability & Markdown Rendering
+- **Prose-only LLM output + Python number injection**: `write_brief` asks the LLM only for `BriefNarrative` (prose fields). All numbers, `SalaryBand`, `supporting_postings`, `confidence` tags, and `HiringOutlook.rating` are injected deterministically from `MarketAnalysis`.
+- **Zero-untraceable-numbers guard**: `_sanitise_prose()` checks every numeric token in LLM-generated prose against `allowed_numbers_from_analysis()` and falls back to the deterministic template if an ungrounded number is detected.
+- **Deterministic Markdown template**: `render_markdown()` formats `MarketBrief` into `brief.md` in pure Python without an extra LLM call.
