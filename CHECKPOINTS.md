@@ -33,3 +33,23 @@
 - **Status:** PASSED (mocked LLM & Adzuna HTTP)
 - **What ran:** `test_cp3_clear_request_skips_pause` in `tests/test_phase1_hitl.py`.
 - **Results:** `"Data Analyst, Bangalore"` inferred `country_code="in"`, produced no `__interrupt__`, flowed straight to `plan_search` -> `fetch_postings`, and returned 18 trimmed postings.
+
+## CP4 — Tool call is real (Phase 2)
+- **Status:** PASSED (fixture-backed; live key run pending `.env`)
+- **What ran:** `test_cp4_search_jobs_fixture_and_trimmed_fields` and `test_cp4_fetch_postings_uses_model_tool_calls` in `tests/test_phase2_fetch.py`.
+- **Results:** `search_jobs` returned trimmed postings (`id`, `title`, `company`, `location`, `salary_min`, `salary_max`, `created`). `fetch_postings` invoked `llm.bind_tools([search_jobs])` and executed the model-chosen tool arguments.
+
+## CP5 🛑 — Routing proven by tests (Phase 2)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest tests/test_routing.py -v`
+- **Results:** 5/5 tests passed covering `route_after_clarity` (clear, unclear) and `route_after_fetch` (enough postings, too few with retries left at 0 and 1, too few with retries exhausted at `MAX_RETRIES=2` and `>2`).
+
+## CP6 — Fetch loop behaves (Phase 2)
+- **Status:** PASSED (mocked LLM & Adzuna HTTP)
+- **What ran:** `test_cp6_niche_query_broadens_at_most_twice` in `tests/test_phase2_fetch.py`.
+- **Results:** Niche query triggered exactly 2 broadenings (`retry_count == 2`), logged both broadening steps in `run_notes` (30→60 days, then widened location + dropped seniority), and continued to `write_brief`.
+
+## CP7 — Dedupe and relevance (Phase 2)
+- **Status:** PASSED
+- **What ran:** `test_cp7_dedupe_and_relevance_filter` in `tests/test_phase2_fetch.py`.
+- **Results:** Removed both duplicate IDs and near-duplicate `(title, company, location)` tuples, logged duplicate count, and filtered out irrelevant titles (`Delivery Driver` / `Truck Driver`).

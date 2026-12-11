@@ -1,0 +1,57 @@
+{
+  "count": 4,
+  "results": [
+    {
+      "id": "1001",
+      "title": "Data Analyst",
+      "company": {"display_name": "Acme Analytics"},
+      "location": {"display_name": "Bangalore, Karnataka"},
+      "description": "Looking for a Data Analyst with SQL, Python, and Power BI.",
+      "salary_min": 800000,
+      "salary_max": 1200000,
+      "salary_is_predicted": "0",
+      "created": "2026-12-01T10:00:00Z",
+      "contract_type": "permanent",
+      "redirect_url": "https://www.adzuna.in/jobs/details/1001"
+    },
+    {
+      "id": "1001",
+      "title": "Data Analyst",
+      "company": {"display_name": "Acme Analytics"},
+      "location": {"display_name": "Bangalore, Karnataka"},
+      "description": "Duplicate ID posting.",
+      "salary_min": 800000,
+      "salary_max": 1200000,
+      "salary_is_predicted": "0",
+      "created": "2026-12-01T10:00:00Z",
+      "contract_type": "permanent",
+      "redirect_url": "https://www.adzuna.in/jobs/details/1001"
+    },
+    {
+      "id": "1002",
+      "title": "  Data Analyst ",
+      "company": {"display_name": "Acme Analytics"},
+      "location": {"display_name": "Bangalore, Karnataka"},
+      "description": "Near-duplicate posting with different ID.",
+      "salary_min": 800000,
+      "salary_max": 1200000,
+      "salary_is_predicted": "0",
+      "created": "2026-12-01T11:00:00Z",
+      "contract_type": "permanent",
+      "redirect_url": "https://www.adzuna.in/jobs/details/1002"
+    },
+    {
+      "id": "1003",
+      "title": "Delivery Driver",
+      "company": {"display_name": "QuickFleet"},
+      "location": {"display_name": "Bangalore, Karnataka"},
+      "description": "Irrelevant role for Data Analyst search.",
+      "salary_min": 250000,
+      "salary_max": 300000,
+      "salary_is_predicted": "1",
+      "created": "2026-12-02T09:00:00Z",
+      "contract_type": "permanent",
+      "redirect_url": "https://www.adzuna.in/jobs/details/1003"
+    }
+  ]
+}

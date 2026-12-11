@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from langgraph.types import Command
@@ -9,7 +10,7 @@ from langgraph.types import Command
 from scout.cli import initial_state
 from scout.graph import compile_graph
 from scout.schemas import ClarifiedRequest, ClarityCheck
-from scout.state import HiringRequest
+from scout.state import HiringRequest, SearchPlan
 
 
 class _FakeStructuredLLM:
@@ -19,17 +20,40 @@ class _FakeStructuredLLM:
         self._responses = list(responses)
 
     def invoke(self, _messages):
-        return self._responses.pop(0)
+        if len(self._responses) > 1:
+            return self._responses.pop(0)
+        return self._responses[0]
 
 
 class _FakeLLM:
-    """Fake chat model supporting with_structured_output(schema)."""
+    """Fake chat model supporting with_structured_output(schema) and bind_tools()."""
 
     def __init__(self, mapping):
         self._structured = {schema: _FakeStructuredLLM(resps) for schema, resps in mapping.items()}
+        self._tool_call_done = False
 
     def with_structured_output(self, schema):
-        return self._structured[schema]
+        if schema in self._structured:
+            return self._structured[schema]
+        if schema is SearchPlan:
+            return _FakeStructuredLLM(
+                [SearchPlan(title_variants=["Software Engineer", "Data Analyst"], location="Austin, TX", country_code="us")]
+            )
+        raise KeyError(schema)
+
+    def bind_tools(self, _tools):
+        return self
+
+    def invoke(self, _messages):
+        return SimpleNamespace(
+            tool_calls=[
+                {
+                    "id": "call-1",
+                    "name": "search_jobs",
+                    "args": {"what": "Engineer", "where": "Austin, TX", "country": "us", "page": 1},
+                }
+            ]
+        )
 
 
 def test_cp1_graph_compiles_with_mermaid():
@@ -91,6 +115,8 @@ def test_cp2_ambiguous_request_pauses_and_resumes_on_same_thread():
 
     with (
         patch("scout.nodes.clarify.get_llm", return_value=fake_llm),
+        patch("scout.nodes.plan.get_llm", return_value=fake_llm),
+        patch("scout.nodes.fetch.get_llm", return_value=fake_llm),
         patch("scout.tools.adzuna._fetch_adzuna_page") as mock_http,
         patch("scout.tools.adzuna.load_settings") as mock_settings,
     ):
@@ -102,7 +128,7 @@ def test_cp2_ambiguous_request_pauses_and_resumes_on_same_thread():
                 {
                     "id": str(i),
                     "title": "Software Engineer",
-                    "company": {"display_name": "Acme"},
+                    "company": {"display_name": f"Acme {i}"},
                     "location": {"display_name": "Austin, TX"},
                     "description": "Python and SQL",
                     "created": "2026-12-01T00:00:00Z",
@@ -170,6 +196,8 @@ def test_cp2_clarification_cap_prevents_infinite_loop():
 
     with (
         patch("scout.nodes.clarify.get_llm", return_value=fake_llm),
+        patch("scout.nodes.plan.get_llm", return_value=fake_llm),
+        patch("scout.nodes.fetch.get_llm", return_value=fake_llm),
         patch("scout.tools.adzuna._fetch_adzuna_page") as mock_http,
         patch("scout.tools.adzuna.load_settings") as mock_settings,
     ):
@@ -206,6 +234,8 @@ def test_cp3_clear_request_skips_pause():
 
     with (
         patch("scout.nodes.clarify.get_llm", return_value=fake_llm),
+        patch("scout.nodes.plan.get_llm", return_value=fake_llm),
+        patch("scout.nodes.fetch.get_llm", return_value=fake_llm),
         patch("scout.tools.adzuna._fetch_adzuna_page") as mock_http,
         patch("scout.tools.adzuna.load_settings") as mock_settings,
     ):
@@ -217,7 +247,7 @@ def test_cp3_clear_request_skips_pause():
                 {
                     "id": str(i),
                     "title": "Data Analyst",
-                    "company": {"display_name": "DataCorp"},
+                    "company": {"display_name": f"DataCorp {i}"},
                     "location": {"display_name": "Bangalore"},
                     "description": "SQL, Python, Tableau",
                     "created": "2026-12-01T00:00:00Z",

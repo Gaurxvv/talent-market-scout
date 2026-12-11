@@ -13,3 +13,9 @@ This file records design choices, trade-offs, and assumptions made during the bu
 - **Clarification cap**: Enforced `MAX_CLARIFY_ROUNDS = 2` inside `check_clarity` before calling the LLM so vague user answers cannot trigger infinite `ask_user` loops.
 - **Resume payload normalisation**: `_format_answers()` in `src/scout/nodes/clarify.py` accepts `dict`, `list`, or `str` from `Command(resume=...)` so both CLI and programmatic callers work seamlessly.
 - **Adzuna structured errors**: `search_jobs` in `src/scout/tools/adzuna.py` validates `country` against `SUPPORTED_ADZUNA_COUNTRIES` and catches retry-exhausted HTTP errors, returning `{"error": ..., "postings": [], "count": 0}` so the graph never crashes mid-run.
+
+## Phase 2: Search Planning, Tool-Calling Fetch, Dedupe & Broadening
+- **Bounded tool-calling loop**: `fetch_postings` binds `search_jobs` to the LLM and caps tool executions at `page_cap * len(title_variants)` and stops early if `target_postings` is reached.
+- **Two-key deduplication**: `dedupe_postings` removes duplicates by Adzuna `id` first and normalised `(title, company, location)` second, logging `n_removed_duplicates` in `run_notes`.
+- **Code-level relevance pre-filter**: `filter_relevant_postings` uses token overlap (ignoring common stopwords/seniority words) against `title_variants` so `route_after_fetch` can check sufficiency without extra LLM calls.
+- **Fixed broadening order**: Attempt 1 adds broader title variants and extends `max_days_old` from 30 to 60; Attempt 2 widens `location` (city → state/country) and drops `seniority`.
