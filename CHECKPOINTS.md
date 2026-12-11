@@ -53,3 +53,18 @@
 - **Status:** PASSED
 - **What ran:** `test_cp7_dedupe_and_relevance_filter` in `tests/test_phase2_fetch.py`.
 - **Results:** Removed both duplicate IDs and near-duplicate `(title, company, location)` tuples, logged duplicate count, and filtered out irrelevant titles (`Delivery Driver` / `Truck Driver`).
+
+## CP8 🛑 — Stats are right (Phase 3)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest tests/test_salary.py tests/test_skills.py tests/test_confidence.py -v`
+- **Results:** 8/8 tests passed:
+  - Annualisation constants (`hour*2080`, `day*260`, `week*52`, `month*12`, `year*1`) verified.
+  - Predicted salaries excluded, outliers (`<1%` or `>100x` median) dropped and counted, `< 5` disclosed salaries withhold range.
+  - Hand-checked median (`140000.0`), P25 (`120000.0`), P75 (`160000.0`) on `[100k, 120k, 140k, 160k, 180k]`.
+  - `"Postgres"` / `"PostgreSQL"` / `"psql"` merged and counted once per posting.
+  - Confidence boundaries `9/10` (`Low`/`Medium`) and `29/30` (`Medium`/`High`) verified.
+
+## CP9 — Batching works (Phase 3)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest tests/test_phase3_batching.py -v`
+- **Results:** 450 fixture postings split into 9 batches of 50 via `Send`, merged into `relevant_count == 450`. Single batch failure skipped gracefully with a run note without aborting the run.

@@ -35,16 +35,17 @@ def route_after_fetch(state: ScoutState) -> str:
 def prepare_batches(state: ScoutState) -> list[Send]:
     """Fan out relevant postings into parallel analyse_batch workers via Send."""
     postings = state.get("relevant_postings") or []
+    role = state["request"].role
     if not postings:
-        return [Send("analyse_batch", {"postings": [], "batch_id": 0})]
+        return [Send("analyse_batch", {"postings": [], "batch_id": 0, "role": role})]
 
     if len(postings) <= LARGE_RESULT_THRESHOLD:
-        return [Send("analyse_batch", {"postings": postings, "batch_id": 0})]
+        return [Send("analyse_batch", {"postings": postings, "batch_id": 0, "role": role})]
 
     sends: list[Send] = []
     for batch_id, idx in enumerate(range(0, len(postings), BATCH_SIZE)):
         chunk = postings[idx : idx + BATCH_SIZE]
-        sends.append(Send("analyse_batch", {"postings": chunk, "batch_id": batch_id}))
+        sends.append(Send("analyse_batch", {"postings": chunk, "batch_id": batch_id, "role": role}))
     return sends
 
 

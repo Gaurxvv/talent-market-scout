@@ -19,3 +19,11 @@ This file records design choices, trade-offs, and assumptions made during the bu
 - **Two-key deduplication**: `dedupe_postings` removes duplicates by Adzuna `id` first and normalised `(title, company, location)` second, logging `n_removed_duplicates` in `run_notes`.
 - **Code-level relevance pre-filter**: `filter_relevant_postings` uses token overlap (ignoring common stopwords/seniority words) against `title_variants` so `route_after_fetch` can check sufficiency without extra LLM calls.
 - **Fixed broadening order**: Attempt 1 adds broader title variants and extends `max_days_old` from 30 to 60; Attempt 2 widens `location` (city → state/country) and drops `seniority`.
+
+## Phase 3: Analytics, Batch Extraction & Pure-Python Aggregation
+- **Confidence thresholds (`src/scout/analytics/confidence.py`)**:
+  - `High`: `>= 30` supporting postings with `>= 30%` consistency share (and `>= 15` disclosed salaries for pay insights).
+  - `Medium`: `10–29` supporting postings, or `>= 30` with mixed/inconsistent evidence (`< 30%`).
+  - `Low`: `< 10` supporting postings.
+- **Salary normalisation (`src/scout/analytics/salary.py`)**: Annualises via `hour*2080`, `day*260`, `week*52`, `month*12`, `year*1`. Excludes `salary_is_predicted == "1"`, drops `< 1%` or `> 100x` median outliers, and withholds median/P25/P75 when `n_with_salary < 5`.
+- **Resilient batch extraction (`src/scout/nodes/analyse.py`)**: Retries primary LLM 2x via `tenacity`, falls back to `FALLBACK_LLM_MODEL` if set, and skips only the failing batch with a run note so `Send` fan-in never aborts the whole run.
