@@ -91,6 +91,11 @@ def allowed_numbers_from_analysis(analysis: MarketAnalysis, run_notes: RunNotes)
     for sk in analysis.top_skills:
         candidates.extend([sk.count, sk.share, round(sk.share * 100, 1), round(sk.share * 100)])
 
+    for step in run_notes.broadening_steps:
+        nums.update(extract_numbers(step))
+    for assumption in run_notes.assumptions:
+        nums.update(extract_numbers(assumption))
+
     for val in candidates:
         if val is None:
             continue

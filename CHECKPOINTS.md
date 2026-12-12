@@ -78,3 +78,13 @@
 - **Status:** PASSED
 - **What ran:** `test_cp11_every_number_in_markdown_traces_back_to_analysis` in `tests/test_phase4_brief.py`.
 - **Results:** Verified `brief.json` validates against `MarketBrief`, every insight carries a valid `confidence` tag and `supporting_postings`, exactly one `hiring_outlook` is present, an injected rogue number (`999999`) was caught and stripped by `_sanitise_prose`, and **0 untraceable numbers** remained in `brief.md`.
+
+## CP12 — Edge cases (Phase 5)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest tests/test_phase5_edge_cases.py -v` (plus CP0, CP2, CP9, CP10).
+- **Results:** Verified Adzuna HTTP 429 & `httpx.TimeoutException` retry + structured error recovery, unsupported country code (`zz`) logging to `run_notes.failures`, and 0% salary disclosure withholding `SalaryBand`.
+
+## CP13 — Zero-postings brief (Phase 5)
+- **Status:** PASSED
+- **What ran:** `test_cp13_zero_postings_produces_minimal_low_confidence_brief` in `tests/test_phase5_edge_cases.py`.
+- **Results:** Empty API response produced `"Insufficient data"` summary, `"Insufficient evidence"` outlook reason, `salary_band=None`, `Low` confidence on all insights, and 0 untraceable numbers in `brief.md`.

@@ -539,11 +539,11 @@ Before submitting, the owner runs the agent on **three roles they have never tes
 - [x] All stats computed in Python and traceable to postings (`src/scout/analytics/`, `merge_analysis`)
 - [x] Confidence tags with documented thresholds (`src/scout/analytics/confidence.py`, `DECISIONS.md`)
 - [x] JSON + Markdown brief with summary, insights, recommendations, outlook, run notes (`write_brief`, `render_markdown`, `cli.py`)
-- [ ] Edge cases from §11 handled without crashing
+- [x] Edge cases from §11 handled without crashing (`tests/test_phase5_edge_cases.py`)
 - [ ] Two sample runs in `samples/`
 - [ ] README, `.env.example`, `WRITEUP.md`, no secrets, assessment PDF not committed
 - [ ] Meaningful commit history (one commit per phase or sub-feature)
-- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git *(CP0–CP11 passed)*
+- [ ] All checkpoints CP0-CP18 passed, logged in `CHECKPOINTS.md`, and tagged in git *(CP0–CP13 passed)*
 - [ ] `WALKTHROUGH.md` written and the owner can explain every item in it
 - [ ] Final live-interview rehearsal on three unseen roles completed
 
