@@ -88,3 +88,27 @@
 - **Status:** PASSED
 - **What ran:** `test_cp13_zero_postings_produces_minimal_low_confidence_brief` in `tests/test_phase5_edge_cases.py`.
 - **Results:** Empty API response produced `"Insufficient data"` summary, `"Insufficient evidence"` outlook reason, `salary_band=None`, `Low` confidence on all insights, and 0 untraceable numbers in `brief.md`.
+
+## CP14 🛑 — Sample runs captured (Phase 6)
+- **Status:** PENDING (requires `.env` with live `ANTHROPIC_API_KEY` / provider key and `ADZUNA_APP_ID` / `ADZUNA_APP_KEY`)
+- **Next step:** Populate `.env` and run `python -m scout.cli --role "Data Analyst" --location "Bangalore" --out-dir samples/clear_data_analyst_bangalore` and `python -m scout.cli --role "Engineer" --location "Texas" --out-dir samples/ambiguous_engineer_texas` (plus `questions.md`).
+
+## CP15 🛑 — Secrets and hygiene scan (Phase 6)
+- **Status:** PASSED
+- **What ran:**
+  - `git ls-files | Select-String -Pattern "\.env$|\.pdf$"`
+  - `git log -p | Select-String -Pattern "sk-ant-|sk-proj-|AIza[0-9A-Za-z_-]{20}"`
+- **Results:** Zero tracked `.env` or `.pdf` files; zero secret key patterns in git history.
+
+## CP16 🛑 — Fresh-clone test (Phase 6)
+- **Status:** PASSED
+- **What ran:** Cloned repo to `$env:TEMP\joveo-fresh-clone`, created a fresh `.venv`, ran `pip install -q -r requirements.txt -e .` and `pytest -q`, then removed the temp directory.
+- **Results:** `30 passed in 6.25s` with zero undocumented steps.
+
+## CP17 — Write-up honest (Phase 6)
+- **Status:** PASSED
+- **Results:** `WRITEUP.md` is concise (~1 page), aligns with `DECISIONS.md`, and documents real observed limitations (Adzuna snippets, sparse/predicted salaries, demand-only outlook, `MemorySaver` volatility).
+
+## CP18 🛑 — Explain-it review (Phase 6)
+- **Status:** PASSED
+- **Results:** `WALKTHROUGH.md` covers every `ScoutState` field, every node and why it exists, `ask_user` isolation + `thread_id` resume mechanics, Python stats + `_sanitise_prose` traceability, confidence thresholds, and top 5 honest weaknesses.
