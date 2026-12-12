@@ -1,0 +1,51 @@
+{
+  "summary": "The hiring market for Data Analyst roles in Bangalore reflects competitive activity derived from 44 relevant postings out of 96 total fetched listings across 38 distinct employers. Hiring velocity is high with 100.0 percent posted in the last 30 days and 72.7 percent posted in the last 7 days. Salary data is currently insufficient for comprehensive median analysis due to only 3 disclosures.",
+  "insights": [
+    {
+      "finding": "Out of 96 total fetched postings and 96 after deduplication, there are 44 relevant job postings spread across 38 distinct employers. Top hiring organizations include BlackRock, MiQ, Amazon, Finastra Technology, and India\u2019s first online school, each accounting for 2 postings.",
+      "confidence": "High",
+      "supporting_postings": 44,
+      "evidence": "44 relevant postings across 38 employers; 72.7% in 7d, 100.0% in 14d."
+    },
+    {
+      "finding": "Pay data not available (fewer than 5 employer-disclosed salaries).",
+      "confidence": "Low",
+      "supporting_postings": 3,
+      "evidence": "3 disclosed salaries (insufficient for range; minimum 5 required)."
+    },
+    {
+      "finding": "Most frequently requested skills: SQL, Python, Apache Spark, AWS, PL/SQL.",
+      "confidence": "Medium",
+      "supporting_postings": 44,
+      "evidence": "Top skills across 44 postings: SQL (4), Python (3), Apache Spark (2), AWS (1), PL/SQL (1)."
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": [
+      "SQL",
+      "Python",
+      "Apache Spark",
+      "AWS",
+      "PL/SQL",
+      "Power BI",
+      "SAS",
+      "Salesforce"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "High recent posting volume coupled with strong employer diversity indicates a competitive hiring market."
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": {},
+    "postings_fetched": 96,
+    "postings_after_dedupe": 96,
+    "postings_analysed": 44,
+    "broadening_steps": [],
+    "assumptions": [],
+    "failures": []
+  }
+}

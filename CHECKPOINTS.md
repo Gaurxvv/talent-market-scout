@@ -90,8 +90,13 @@
 - **Results:** Empty API response produced `"Insufficient data"` summary, `"Insufficient evidence"` outlook reason, `salary_band=None`, `Low` confidence on all insights, and 0 untraceable numbers in `brief.md`.
 
 ## CP14 🛑 — Sample runs captured (Phase 6)
-- **Status:** PENDING (requires `.env` with live `ANTHROPIC_API_KEY` / provider key and `ADZUNA_APP_ID` / `ADZUNA_APP_KEY`)
-- **Next step:** Populate `.env` and run `python -m scout.cli --role "Data Analyst" --location "Bangalore" --out-dir samples/clear_data_analyst_bangalore` and `python -m scout.cli --role "Engineer" --location "Texas" --out-dir samples/ambiguous_engineer_texas` (plus `questions.md`).
+- **Status:** PASSED (live Gemini `gemini-3.5-flash-lite` + live Adzuna API)
+- **What ran:**
+  - `python -m scout.cli --role "Data Analyst" --location "Bangalore" --out-dir samples/clear_data_analyst_bangalore`
+  - Live `Engineer, Texas` interrupt/resume run into `samples/ambiguous_engineer_texas/`
+- **Results:**
+  - `samples/clear_data_analyst_bangalore/`: skipped pause, fetched 96 postings, analysed 44 relevant postings across 38 employers, wrote `brief.json`, `brief.md`, and `questions.md`.
+  - `samples/ambiguous_engineer_texas/`: paused at `interrupt()`, asked 3 real clarifying questions, resumed on the same `thread_id`, fetched 190 postings, analysed 154 relevant postings across 80 employers (median USD 169,050 across 51 disclosed salaries), wrote `brief.json`, `brief.md`, and `questions.md`.
 
 ## CP15 🛑 — Secrets and hygiene scan (Phase 6)
 - **Status:** PASSED

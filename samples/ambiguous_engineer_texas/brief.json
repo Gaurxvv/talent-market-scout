@@ -1,0 +1,63 @@
+{
+  "summary": "For the Software Engineer role in Austin, TX, a total of 190 postings were fetched, resulting in 154 relevant postings across 80 distinct employers. The market shows strong recent activity with 74.7 percent of postings within the last 7 days and 100.0 percent within the last 30 days.",
+  "insights": [
+    {
+      "finding": "Demand is heavily concentrated among top employers like Visa, Oracle, Charles Schwab, Capital One, and Deloitte, with Visa leading at 26 relevant postings.",
+      "confidence": "High",
+      "supporting_postings": 154,
+      "evidence": "154 relevant postings across 80 employers; 74.7% in 7d, 80.5% in 14d."
+    },
+    {
+      "finding": "Disclosed annual pay across 51 postings has a median of USD 169,050 (P25 142,750 to P75 193,800).",
+      "confidence": "High",
+      "supporting_postings": 51,
+      "evidence": "51 disclosed salaries (disclosure rate 33.1%); median USD 169,050 (P25 142,750, P75 193,800)."
+    },
+    {
+      "finding": "Most frequently requested skills: Full-Stack, Artificial Intelligence, Java, .NET, Machine Learning.",
+      "confidence": "High",
+      "supporting_postings": 154,
+      "evidence": "Top skills across 154 postings: Full-Stack (55), Artificial Intelligence (29), Java (15), .NET (9), Machine Learning (6)."
+    }
+  ],
+  "recommendations": {
+    "suggested_title": "Software Engineer",
+    "salary_band": {
+      "currency": "USD",
+      "period": "year",
+      "median": 169050.0,
+      "p25": 142750.0,
+      "p75": 193800.0,
+      "disclosure_rate": 0.3312,
+      "n_with_salary": 51
+    },
+    "top_skills": [
+      "Full-Stack",
+      "Artificial Intelligence",
+      "Java",
+      ".NET",
+      "Machine Learning",
+      "Angular",
+      "Backend",
+      "DevOps"
+    ]
+  },
+  "hiring_outlook": {
+    "rating": "Competitive",
+    "reason": "The market demonstrates robust hiring activity and competitive compensation ranges backed by healthy job freshness and employer diversity."
+  },
+  "run_notes": {
+    "questions_asked": [],
+    "answers_given": {
+      "What specific type of software engineer are you looking for, such as Backend, Frontend, Full Stack, or DevOps?": "Software Engineer"
+    },
+    "postings_fetched": 190,
+    "postings_after_dedupe": 190,
+    "postings_analysed": 154,
+    "broadening_steps": [],
+    "assumptions": [
+      "Clarification cap reached (2 rounds); proceeding with current request assumptions."
+    ],
+    "failures": []
+  }
+}

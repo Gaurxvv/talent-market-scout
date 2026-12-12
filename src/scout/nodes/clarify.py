@@ -46,10 +46,18 @@ def check_clarity(state: ScoutState) -> dict:
         f"Prior answers: {answers}"
     )
 
-    llm = get_llm().with_structured_output(ClarityCheck)
-    result: ClarityCheck = llm.invoke(
-        [SystemMessage(content=CLARITY_CHECK_PROMPT), HumanMessage(content=user_content)]
-    )
+    try:
+        llm = get_llm().with_structured_output(ClarityCheck)
+        result: ClarityCheck = llm.invoke(
+            [SystemMessage(content=CLARITY_CHECK_PROMPT), HumanMessage(content=user_content)]
+        )
+    except Exception as exc:
+        # Degrade gracefully: proceed without clarification and record failure in run_notes
+        return {
+            "needs_clarification": False,
+            "clarifying_questions": [],
+            "run_notes": [f"check_clarity LLM failed ({exc}); proceeding without clarification."],
+        }
 
     if result.is_clear or not result.questions:
         return {
@@ -91,10 +99,16 @@ def apply_answers(state: ScoutState) -> dict:
         f"User answers: {answers}"
     )
 
-    llm = get_llm().with_structured_output(ClarifiedRequest)
-    updated: ClarifiedRequest = llm.invoke(
-        [SystemMessage(content=APPLY_ANSWERS_PROMPT), HumanMessage(content=user_content)]
-    )
+    try:
+        llm = get_llm().with_structured_output(ClarifiedRequest)
+        updated: ClarifiedRequest = llm.invoke(
+            [SystemMessage(content=APPLY_ANSWERS_PROMPT), HumanMessage(content=user_content)]
+        )
+    except Exception as exc:
+        return {
+            "request": req,
+            "run_notes": [f"apply_answers LLM failed ({exc}); keeping original request."],
+        }
 
     new_req = HiringRequest(
         role=updated.role,
