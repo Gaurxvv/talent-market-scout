@@ -54,6 +54,7 @@ class ScoutState(TypedDict):
     answers: dict[str, str]  # mapping of question -> user's answer from resume
     clarify_rounds: int  # number of clarification rounds completed (capped at 2)
     search_plan: SearchPlan | None  # structured query plan produced by plan_search
+    require_plan_approval: bool  # optional flag enabling the second HITL pause on SearchPlan
     raw_postings: Annotated[list[dict], add_unique_by_id]  # deduplicated Adzuna postings
     relevant_postings: list[dict]  # postings remaining after code-level relevance filter
     retry_count: int  # number of broaden_search attempts executed (max 2)

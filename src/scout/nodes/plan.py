@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from langchain_core.messages import HumanMessage, SystemMessage
+from langgraph.types import interrupt
 
 from scout.config import SUPPORTED_ADZUNA_COUNTRIES, get_llm
 from scout.prompts import PLAN_SEARCH_PROMPT
@@ -62,3 +63,34 @@ def plan_search(state: ScoutState) -> dict:
         f"max_days_old={bounded_plan.max_days_old}, page_cap={bounded_plan.page_cap}"
     )
     return {"search_plan": bounded_plan, "run_notes": notes}
+
+
+def approve_plan(state: ScoutState) -> dict:
+    """Optional second HITL pause allowing the user to approve or edit the SearchPlan."""
+    if not state.get("require_plan_approval"):
+        return {}
+
+    plan = state.get("search_plan")
+    if plan is None:
+        return {}
+
+    response = interrupt({"type": "plan_approval", "plan": plan.model_dump()})
+    if isinstance(response, dict):
+        variants = response.get("title_variants") or plan.title_variants
+        if isinstance(variants, str):
+            variants = [v.strip() for v in variants.split(",") if v.strip()]
+        max_days = int(response.get("max_days_old", plan.max_days_old))
+        location = str(response.get("location", plan.location)).strip() or plan.location
+        updated = plan.model_copy(
+            update={
+                "title_variants": variants[:4],
+                "max_days_old": max(1, min(max_days, 90)),
+                "location": location,
+            }
+        )
+        return {
+            "search_plan": updated,
+            "run_notes": [f"Plan approved/updated by user: variants={updated.title_variants}, max_days_old={updated.max_days_old}"],
+        }
+
+    return {"run_notes": ["Plan approved by user without changes."]}

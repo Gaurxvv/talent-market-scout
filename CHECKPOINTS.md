@@ -117,3 +117,12 @@
 ## CP18 🛑 — Explain-it review (Phase 6)
 - **Status:** PASSED
 - **Results:** `WALKTHROUGH.md` covers every `ScoutState` field, every node and why it exists, `ask_user` isolation + `thread_id` resume mechanics, Python stats + `_sanitise_prose` traceability, confidence thresholds, and top 5 honest weaknesses.
+
+## CP19 — Extras gate (Phase 7)
+- **Status:** PASSED
+- **What ran:** `.\.venv\Scripts\python.exe -m pytest -v` (`33 passed`) including `tests/test_phase7_extras.py`.
+- **Results:**
+  - `approve_plan` second `interrupt()` paused on `SearchPlan` when `require_plan_approval=True` and applied user edits on `Command(resume=...)`.
+  - `InMemoryStore` persisted `currency="USD"` across two separate `thread_id` runs for `user_id="alice"`.
+  - `app.py` compiled cleanly via `py_compile.compile("app.py", doraise=True)` and `README.md` documents local run & Streamlit Community Cloud deployment.
+  - All 30 core tests continued to pass without regression.

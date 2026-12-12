@@ -16,7 +16,7 @@ from scout.nodes.brief import render_markdown
 from scout.state import HiringRequest
 
 
-def initial_state(request: HiringRequest) -> dict:
+def initial_state(request: HiringRequest, require_plan_approval: bool = False) -> dict:
     """Build the initial ScoutState dictionary for a new graph run."""
     return {
         "request": request,
@@ -25,6 +25,7 @@ def initial_state(request: HiringRequest) -> dict:
         "answers": {},
         "clarify_rounds": 0,
         "search_plan": None,
+        "require_plan_approval": require_plan_approval,
         "raw_postings": [],
         "relevant_postings": [],
         "retry_count": 0,
@@ -35,7 +36,12 @@ def initial_state(request: HiringRequest) -> dict:
     }
 
 
-def run_cli(role: str | None = None, location: str | None = None, out_dir: str = "output") -> int:
+def run_cli(
+    role: str | None = None,
+    location: str | None = None,
+    out_dir: str = "output",
+    approve_plan: bool = False,
+) -> int:
     """Run the Talent Market Scout graph interactively in the terminal."""
     try:
         load_settings()
@@ -56,10 +62,24 @@ def run_cli(role: str | None = None, location: str | None = None, out_dir: str =
     thread_id = f"run-{uuid.uuid4().hex[:8]}"
     config = {"configurable": {"thread_id": thread_id}}
 
-    result = graph.invoke(initial_state(HiringRequest(role=role, location=location)), config)
+    result = graph.invoke(
+        initial_state(HiringRequest(role=role, location=location), require_plan_approval=approve_plan),
+        config,
+    )
 
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
+        if isinstance(payload, dict) and payload.get("type") == "plan_approval":
+            plan = payload.get("plan", {})
+            print("\nProposed Search Plan:")
+            print(f"  Title variants: {', '.join(plan.get('title_variants', []))}")
+            print(f"  Location: {plan.get('location')} ({plan.get('country_code')})")
+            print(f"  Max days old: {plan.get('max_days_old')}")
+            edit_variants = input("  Override title variants (comma-separated, or Enter to approve): ").strip()
+            resume_val = {"title_variants": edit_variants} if edit_variants else "approve"
+            result = graph.invoke(Command(resume=resume_val), config)
+            continue
+
         questions = payload.get("questions", []) if isinstance(payload, dict) else []
         print("\nClarifying questions:")
         answers: dict[str, str] = {}
@@ -96,8 +116,18 @@ def main() -> int:
     parser.add_argument("--role", help="Target role (e.g. 'Data Analyst')")
     parser.add_argument("--location", help="Target location (e.g. 'Bangalore')")
     parser.add_argument("--out-dir", default="output", help="Directory for brief output")
+    parser.add_argument(
+        "--approve-plan",
+        action="store_true",
+        help="Pause after plan_search to approve or edit the search plan",
+    )
     args = parser.parse_args()
-    return run_cli(role=args.role, location=args.location, out_dir=args.out_dir)
+    return run_cli(
+        role=args.role,
+        location=args.location,
+        out_dir=args.out_dir,
+        approve_plan=args.approve_plan,
+    )
 
 
 if __name__ == "__main__":

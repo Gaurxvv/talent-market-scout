@@ -32,3 +32,8 @@ This file records design choices, trade-offs, and assumptions made during the bu
 - **Prose-only LLM output + Python number injection**: `write_brief` asks the LLM only for `BriefNarrative` (prose fields). All numbers, `SalaryBand`, `supporting_postings`, `confidence` tags, and `HiringOutlook.rating` are injected deterministically from `MarketAnalysis`.
 - **Zero-untraceable-numbers guard**: `_sanitise_prose()` checks every numeric token in LLM-generated prose against `allowed_numbers_from_analysis()` and falls back to the deterministic template if an ungrounded number is detected.
 - **Deterministic Markdown template**: `render_markdown()` formats `MarketBrief` into `brief.md` in pure Python without an extra LLM call.
+
+## Phase 7: Extras (Streamlit UI, Plan Approval, InMemoryStore)
+- **Opt-in `approve_plan` interrupt**: Added `require_plan_approval: bool` to `ScoutState` (default `False` so core CLI/tests remain unchanged, enabled via `--approve-plan` or the Streamlit checkbox).
+- **Long-term currency memory**: `compile_graph()` attaches `InMemoryStore()`, and `intake` uses `get_store()` / `get_config()` to save/recall preferred currency per `user_id` across separate `thread_id` runs.
+- **Streamlit UI (`app.py`)**: Stores `graph`, `thread_id`, and `result` in `st.session_state`, handles both `clarification` and `plan_approval` interrupts with forms, and provides `brief.md` / `brief.json` downloads.

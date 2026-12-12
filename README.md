@@ -102,3 +102,10 @@ pytest -v
 - Adzuna coverage and deduplication vary by country; counts are not exact market totals.
 - `MemorySaver` stores checkpoints in memory only (use `SqliteSaver` or Postgres in production).
 - LLM extraction can mis-tag niche skills; the alias map in `src/scout/analytics/skills.py` covers common variants.
+
+### Streamlit UI & Cloud Deployment
+Run the web UI locally (supports both clarification and optional plan-approval pauses):
+```bash
+streamlit run app.py
+```
+To deploy on **Streamlit Community Cloud**, push the repository to GitHub, select `app.py` as the main file, and add your `.env` keys in **App Settings → Secrets**.

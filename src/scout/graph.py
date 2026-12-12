@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.store.memory import InMemoryStore
 from langgraph.types import Send
 
 from scout.config import BATCH_SIZE, LARGE_RESULT_THRESHOLD, MAX_RETRIES, MIN_POSTINGS
@@ -12,7 +13,7 @@ from scout.nodes.brief import write_brief
 from scout.nodes.clarify import apply_answers, ask_user, check_clarity
 from scout.nodes.fetch import broaden_search, fetch_postings
 from scout.nodes.intake import intake
-from scout.nodes.plan import plan_search
+from scout.nodes.plan import approve_plan, plan_search
 from scout.state import ScoutState
 
 
@@ -65,6 +66,7 @@ def build_graph() -> StateGraph:
     builder.add_node("ask_user", ask_user)
     builder.add_node("apply_answers", apply_answers)
     builder.add_node("plan_search", plan_search)
+    builder.add_node("approve_plan", approve_plan)
     builder.add_node("fetch_postings", fetch_postings)
     builder.add_node("broaden_search", broaden_search)
     builder.add_node("analyse_batch", analyse_batch)
@@ -81,7 +83,8 @@ def build_graph() -> StateGraph:
     builder.add_edge("ask_user", "apply_answers")
     builder.add_edge("apply_answers", "check_clarity")
 
-    builder.add_edge("plan_search", "fetch_postings")
+    builder.add_edge("plan_search", "approve_plan")
+    builder.add_edge("approve_plan", "fetch_postings")
     builder.add_conditional_edges(
         "fetch_postings",
         route_fetch_or_fanout,
@@ -95,7 +98,8 @@ def build_graph() -> StateGraph:
     return builder
 
 
-def compile_graph(checkpointer=None):
-    """Compile the StateGraph with MemorySaver by default."""
+def compile_graph(checkpointer=None, store=None):
+    """Compile the StateGraph with MemorySaver and InMemoryStore by default."""
     saver = checkpointer if checkpointer is not None else MemorySaver()
-    return build_graph().compile(checkpointer=saver)
+    mem_store = store if store is not None else InMemoryStore()
+    return build_graph().compile(checkpointer=saver, store=mem_store)
