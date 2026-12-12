@@ -11,8 +11,8 @@ Clarification uses LangGraph's `interrupt()` inside a dedicated `ask_user` node 
 ## 3. Failure Modes (Observed & Honest)
 1. **Description snippets underreport skills:** Adzuna's search API returns truncated snippets rather than full job descriptions, which limits skill recall.
 2. **Sparse and predicted salaries:** Many Adzuna postings lack employer-disclosed pay or provide `salary_is_predicted="1"`. Excluding predicted salaries often drops `n_with_salary` below 5, forcing the brief to withhold a salary band.
-3. **Demand-only hiring outlook:** Job-ad volume and recency measure employer demand, not candidate supply; `HiringOutlook` is explicitly framed as a demand-side proxy.
-4. **LLM structured-output failures & hallucinated numbers:** `analyse_batch` and `write_brief` handle malformed responses via 2x `tenacity` retries → `FALLBACK_LLM_MODEL` → deterministic fallback/skip with a `run_notes` entry. Additionally, `_sanitise_prose()` rejects any LLM narrative containing a number not present in `MarketAnalysis`.
+3. **Demand-only outlook & location/sample-size validation:** Job-ad volume and recency measure employer demand, not candidate supply. Without a historical baseline, a single small snapshot (`< 30` postings) cannot support a "Favourable" rating, so `merge_analysis` runs a validation step that checks sample size (marking `< 30` as `Inconclusive`) and verifies posting locations against the target city/metro (flagging NCR/satellite expansions like Delhi → Noida/Gurugram and excluding mismatched cities).
+4. **LLM structured-output failures & hallucinated numbers:** `analyse_batch` and `write_brief` handle malformed responses via 2x `tenacity` retries → `FALLBACK_LLM_MODEL` → deterministic fallback/skip with a `run_notes` entry. Additionally, `_sanitise_prose()` rejects any LLM narrative containing a number not present in `MarketAnalysis`. Single-mention skill noise (e.g., `"Ant"`, one-off tools) is filtered out of recommendations (`count >= 2`).
 5. **In-memory checkpointing:** `MemorySaver` loses paused runs if the process exits before resume; production deployments should swap in `SqliteSaver` or `PostgresSaver`.
 
 ## 4. What's Next

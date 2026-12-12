@@ -216,7 +216,7 @@ def test_cp2_clarification_cap_prevents_infinite_loop():
         r3 = graph.invoke(Command(resume={"Please clarify role?": "don't know"}), config)
         assert "__interrupt__" not in r3
         assert r3["clarify_rounds"] == 2
-        assert any("Clarification cap reached" in n for n in r3["run_notes"])
+        assert any("Included all experience levels" in n for n in r3["run_notes"])
 
 
 def test_cp3_clear_request_skips_pause():

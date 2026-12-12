@@ -37,3 +37,9 @@ This file records design choices, trade-offs, and assumptions made during the bu
 - **Opt-in `approve_plan` interrupt**: Added `require_plan_approval: bool` to `ScoutState` (default `False` so core CLI/tests remain unchanged, enabled via `--approve-plan` or the Streamlit checkbox).
 - **Long-term currency memory**: `compile_graph()` attaches `InMemoryStore()`, and `intake` uses `get_store()` / `get_config()` to save/recall preferred currency per `user_id` across separate `thread_id` runs.
 - **Streamlit UI (`app.py`)**: Stores `graph`, `thread_id`, and `result` in `st.session_state`, handles both `clarification` and `plan_approval` interrupts with forms, and provides `brief.md` / `brief.json` downloads.
+
+## Post-Review Validation & Honesty Fixes
+- **`Inconclusive` outlook for small snapshots (`< 30` postings)**: A single snapshot without a historical baseline cannot justify `"Favourable"`, so `compute_hiring_outlook_rating` returns `"Inconclusive"` when `relevant_count < 30`.
+- **Location & exclusion validation (`merge_analysis`)**: Validates posting locations against the target city/metro (documenting NCR/metro expansions like Delhi → Noida/Gurugram and excluding mismatched cities) and logs an explicit exclusion breakdown (`prefilter_excluded`, `llm_irrelevant_excluded`, `location_excluded`).
+- **Skill noise & confidence**: Suppressed `"Ant"` false-match noise, required `count >= 2` (`recommend_skills`) for `recommendations.top_skills`, and marked skills insights `Low` confidence when `< 5` postings support the top skill or share `< 15%`.
+- **Wording & filter-effect guard**: Formatted shares as `"13%"` instead of `"0.1304"`, simplified insufficient-pay copy to `"Only X of Y postings disclose pay; at least 5 are needed for a range."`, replaced internal clarification-cap messages with user-facing assumptions, and instructed the brief prompt not to cite the `max_days_old=30` query filter as a demand signal.

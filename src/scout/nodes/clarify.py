@@ -29,12 +29,18 @@ def check_clarity(state: ScoutState) -> dict:
     """Decide if the request is specific enough to search, capping at MAX_CLARIFY_ROUNDS."""
     rounds = state.get("clarify_rounds", 0)
     if rounds >= MAX_CLARIFY_ROUNDS:
+        req = state["request"]
+        assumed: list[str] = []
+        if not req.seniority:
+            assumed.append("Assumption: Included all experience levels (no seniority filter applied).")
+        if req.work_mode == "any":
+            assumed.append("Assumption: Included all work modes (remote, hybrid, and onsite).")
+        if not assumed:
+            assumed.append(f"Assumption: Proceeded with role='{req.role}' and location='{req.location}'.")
         return {
             "needs_clarification": False,
             "clarifying_questions": [],
-            "run_notes": [
-                f"Clarification cap reached ({rounds} rounds); proceeding with current request assumptions."
-            ],
+            "run_notes": assumed,
         }
 
     req = state["request"]

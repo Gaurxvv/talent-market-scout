@@ -54,5 +54,8 @@ Write the narrative summary, insight findings, suggested job title, and one-line
 
 Rules:
 - Use ONLY the numbers provided in the analysis JSON. Do not compute, round differently, or invent any numbers.
-- If data is insufficient (e.g. zero postings or fewer than 5 disclosed salaries), state that honestly.
+- Write shares as percentages (e.g. "13%" instead of "0.1304").
+- Do NOT cite "100% posted in the last 30 days" as a demand finding — that is an artifact of the search query's max_days_old filter.
+- Use British spelling ("favourable") consistently.
+- If data is insufficient (e.g. zero postings, < 30 postings for an Inconclusive outlook, or fewer than 5 disclosed salaries), state that honestly without overclaiming.
 - Return output matching the narrative fields requested."""

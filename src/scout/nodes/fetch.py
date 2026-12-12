@@ -185,11 +185,12 @@ def fetch_postings(state: ScoutState) -> dict:
     combined = list(state.get("raw_postings") or []) + fetched
     unique_postings, n_removed = dedupe_postings(combined)
     relevant_postings = filter_relevant_postings(unique_postings, plan.title_variants)
+    prefilter_excluded = len(unique_postings) - len(relevant_postings)
 
     notes.append(
         f"Fetch pass complete: calls={calls_made}, newly_fetched={len(fetched)}, "
         f"after_dedupe={len(unique_postings)} (removed {n_removed} duplicates), "
-        f"relevant_prefilter={len(relevant_postings)}"
+        f"relevant_prefilter={len(relevant_postings)} (excluded {prefilter_excluded} by title pre-filter)"
     )
 
     return {

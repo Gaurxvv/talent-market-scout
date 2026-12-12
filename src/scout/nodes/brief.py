@@ -8,6 +8,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from tenacity import retry, stop_after_attempt, wait_fixed
 
 from scout.analytics.confidence import assign_confidence, compute_hiring_outlook_rating
+from scout.analytics.skills import recommend_skills
 from scout.config import get_llm, load_settings
 from scout.prompts import WRITE_BRIEF_PROMPT
 from scout.schemas import (
@@ -62,10 +63,14 @@ def allowed_numbers_from_analysis(analysis: MarketAnalysis, run_notes: RunNotes)
     candidates: list[float | int | None] = [
         analysis.total_fetched,
         analysis.total_after_dedupe,
+        analysis.prefilter_excluded,
+        analysis.llm_irrelevant_excluded,
+        analysis.location_excluded,
         analysis.relevant_count,
         analysis.posted_last_7d_pct,
         analysis.posted_last_14d_pct,
         analysis.posted_last_30d_pct,
+        analysis.query_max_days_old,
         analysis.distinct_employers,
         analysis.outliers_dropped,
         analysis.predicted_salaries_excluded,
@@ -95,6 +100,8 @@ def allowed_numbers_from_analysis(analysis: MarketAnalysis, run_notes: RunNotes)
         nums.update(extract_numbers(step))
     for assumption in run_notes.assumptions:
         nums.update(extract_numbers(assumption))
+    for warning in analysis.validation_warnings:
+        nums.update(extract_numbers(warning))
 
     for val in candidates:
         if val is None:
@@ -132,9 +139,24 @@ def _build_deterministic_narrative(
             f"{sb.currency} {sb.median:,.0f} (P25 {sb.p25:,.0f} to P75 {sb.p75:,.0f})."
         )
     else:
-        comp_text = "Pay data not available (fewer than 5 employer-disclosed salaries)."
+        comp_text = (
+            f"Only {sb.n_with_salary if sb else 0} of {analysis.relevant_count} postings "
+            "disclose pay; at least 5 are needed for a range."
+        )
 
-    top_skill_names = ", ".join(s.skill for s in analysis.top_skills[:5]) or "none extracted"
+    rec_skills = recommend_skills(analysis.top_skills)
+    top_skill_names = ", ".join(rec_skills[:5]) if rec_skills else "no skill met the minimum 2-posting threshold"
+    if rating == "Inconclusive":
+        outlook_reason = (
+            f"Inconclusive from a single snapshot of {analysis.relevant_count} postings "
+            "without a historical baseline."
+        )
+    else:
+        outlook_reason = (
+            f"Rated {rating} based on {analysis.relevant_count} postings across "
+            f"{analysis.distinct_employers} employers (demand-side proxy only)."
+        )
+
     return BriefNarrative(
         summary=(
             f"Analysed {analysis.relevant_count} relevant {role} postings in {location} "
@@ -145,12 +167,9 @@ def _build_deterministic_narrative(
             f"{analysis.posted_last_14d_pct}% were posted in the last 14 days."
         ),
         compensation_finding=comp_text,
-        skills_finding=f"Most frequently requested skills: {top_skill_names}.",
+        skills_finding=f"Most frequently requested skills (from description snippets): {top_skill_names}.",
         suggested_title=role,
-        outlook_reason=(
-            f"Rated {rating} based on {analysis.relevant_count} postings across "
-            f"{analysis.distinct_employers} employers (demand-side proxy only)."
-        ),
+        outlook_reason=outlook_reason,
     )
 
 
@@ -165,7 +184,19 @@ def _sanitise_prose(text: str, fallback: str, allowed: set[str]) -> str:
 def _build_run_notes(state: ScoutState, analysis: MarketAnalysis, extra_failures: list[str]) -> RunNotes:
     raw_notes = state.get("run_notes") or []
     broadening_steps = [n for n in raw_notes if "Broaden attempt" in n]
-    assumptions = [n for n in raw_notes if "Assumption:" in n or "cap reached" in n or "FX rates" in n]
+    assumptions = [
+        n.replace("Assumption: ", "", 1)
+        for n in raw_notes
+        if n.startswith("Assumption:") or "FX rates" in n
+    ]
+    if analysis.prefilter_excluded or analysis.llm_irrelevant_excluded or analysis.location_excluded:
+        assumptions.append(
+            f"Excluded {analysis.prefilter_excluded + analysis.llm_irrelevant_excluded + analysis.location_excluded} "
+            f"of {analysis.total_after_dedupe} deduplicated postings "
+            f"({analysis.prefilter_excluded} title pre-filter, "
+            f"{analysis.llm_irrelevant_excluded} LLM irrelevant, "
+            f"{analysis.location_excluded} location mismatch)."
+        )
     failures = [
         n
         for n in raw_notes
@@ -265,11 +296,16 @@ def write_brief(state: ScoutState) -> dict:
 
     if sb and sb.median is not None:
         comp_evidence = (
-            f"{n_sal} disclosed salaries (disclosure rate {round(disc_rate * 100, 1)}%); "
-            f"median {sb.currency} {sb.median:,.0f} (P25 {sb.p25:,.0f}, P75 {sb.p75:,.0f})."
+            f"{n_sal} of {analysis.relevant_count} postings disclose pay "
+            f"({round(disc_rate * 100)}%); median {sb.currency} {sb.median:,.0f} "
+            f"(P25 {sb.p25:,.0f}, P75 {sb.p75:,.0f})."
         )
     else:
-        comp_evidence = f"{n_sal} disclosed salaries (insufficient for range; minimum 5 required)."
+        comp_evidence = (
+            f"Only {n_sal} of {analysis.relevant_count} postings disclose pay; "
+            "at least 5 are needed for a range."
+        )
+        comp_finding = comp_evidence
 
     comp_insight = Insight(
         finding=comp_finding,
@@ -278,12 +314,24 @@ def write_brief(state: ScoutState) -> dict:
         evidence=comp_evidence,
     )
 
-    skills_summary = ", ".join(f"{s.skill} ({s.count})" for s in analysis.top_skills[:5]) or "none"
+    rec_skills = recommend_skills(analysis.top_skills)
+    skills_summary = (
+        ", ".join(f"{s.skill} ({s.count}, {round(s.share * 100)}%)" for s in analysis.top_skills[:5])
+        or "none"
+    )
+    top_skill_count = analysis.top_skills[0].count if analysis.top_skills else 0
+    skills_confidence = (
+        "Low"
+        if top_skill_count < 5
+        else assign_confidence(analysis.relevant_count, top_skill_share)
+    )
     skills_insight = Insight(
         finding=skills_finding,
-        confidence=assign_confidence(analysis.relevant_count, top_skill_share),
+        confidence=skills_confidence,
         supporting_postings=analysis.relevant_count,
-        evidence=f"Top skills across {analysis.relevant_count} postings: {skills_summary}.",
+        evidence=(
+            f"Snippet-extracted skills across {analysis.relevant_count} postings: {skills_summary}."
+        ),
     )
 
     recommended_band = sb if (sb is not None and sb.median is not None) else None
@@ -293,7 +341,7 @@ def write_brief(state: ScoutState) -> dict:
         recommendations=Recommendations(
             suggested_title=narrative.suggested_title or req.role,
             salary_band=recommended_band,
-            top_skills=[s.skill for s in analysis.top_skills[:8]],
+            top_skills=rec_skills,
         ),
         hiring_outlook=HiringOutlook(rating=rating, reason=outlook_reason),
         run_notes=run_notes,

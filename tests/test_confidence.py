@@ -13,7 +13,9 @@ def test_confidence_boundaries():
 
 
 def test_confidence_consistency_and_salary_rules():
-    # >= 30 postings but inconsistent (< 30% share) -> Medium
+    # >= 30 postings but very weak consistency (< 15% share) -> Low
+    assert assign_confidence(35, consistency_share=0.10) == "Low"
+    # >= 30 postings with mixed consistency (15%-29%) -> Medium
     assert assign_confidence(35, consistency_share=0.20) == "Medium"
     assert assign_confidence(35, consistency_share=0.30) == "High"
 
@@ -23,7 +25,8 @@ def test_confidence_consistency_and_salary_rules():
 
 
 def test_hiring_outlook_heuristic():
-    assert compute_hiring_outlook_rating(0, 0, 0.0, 0.0) == "Hard to fill"
-    assert compute_hiring_outlook_rating(5, 3, 20.0, 0.5) == "Hard to fill"
+    assert compute_hiring_outlook_rating(0, 0, 0.0, 0.0) == "Inconclusive"
+    assert compute_hiring_outlook_rating(23, 15, 50.0, 0.4) == "Inconclusive"
+    assert compute_hiring_outlook_rating(35, 5, 20.0, 0.75) == "Hard to fill"
     assert compute_hiring_outlook_rating(40, 15, 50.0, 0.4) == "Competitive"
-    assert compute_hiring_outlook_rating(20, 8, 30.0, 0.4) == "Favourable"
+    assert compute_hiring_outlook_rating(35, 8, 30.0, 0.4) == "Favourable"

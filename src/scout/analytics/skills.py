@@ -51,15 +51,28 @@ SKILL_ALIASES: dict[str, str] = {
 }
 
 
+MIN_SKILL_RECOMMENDATION_COUNT = 2
+_NOISE_SKILLS = {"ant"}
+
+
 def canonicalise_skill(raw_skill: str) -> str:
     """Normalise a skill string via lowercasing, punctuation stripping, and alias lookup."""
     cleaned = re.sub(r"[^a-z0-9+#.\s]", " ", raw_skill.lower())
     collapsed = " ".join(cleaned.split())
-    if not collapsed:
+    if not collapsed or collapsed in _NOISE_SKILLS:
         return ""
     if collapsed in SKILL_ALIASES:
         return SKILL_ALIASES[collapsed]
     return raw_skill.strip()
+
+
+def recommend_skills(
+    top_skills: list[SkillStat],
+    min_count: int = MIN_SKILL_RECOMMENDATION_COUNT,
+    max_skills: int = 8,
+) -> list[str]:
+    """Return only skills appearing in at least `min_count` postings to filter single-mention noise."""
+    return [s.skill for s in top_skills if s.count >= min_count][:max_skills]
 
 
 def aggregate_skills(

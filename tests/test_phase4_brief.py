@@ -150,3 +150,57 @@ def test_cp11_every_number_in_markdown_traces_back_to_analysis():
     allowed = allowed_numbers_from_analysis(analysis, validated.run_notes)
     untraceable = md_numbers - allowed
     assert untraceable == set(), f"Untraceable numbers found in brief.md: {untraceable}"
+
+
+def test_review_fixes_validation_skill_noise_and_outlook():
+    from scout.analytics.skills import canonicalise_skill, recommend_skills
+    from scout.nodes.analyse import _location_matches
+
+    # "Ant" noise suppressed
+    assert canonicalise_skill("Ant") == ""
+    assert canonicalise_skill("PostgreSQL") == "PostgreSQL"
+
+    # Single-mention skills excluded from recommendations
+    skills = [
+        SkillStat(skill="Java", count=3, share=3 / 23, posting_ids=["1", "2", "3"]),
+        SkillStat(skill="SQL", count=2, share=2 / 23, posting_ids=["1", "2"]),
+        SkillStat(skill="Git", count=1, share=1 / 23, posting_ids=["1"]),
+        SkillStat(skill="Angular", count=1, share=1 / 23, posting_ids=["2"]),
+    ]
+    assert recommend_skills(skills) == ["Java", "SQL"]
+
+    # Location validation handles NCR metro expansion and rejects mismatched cities
+    ok_ncr, metro_hit = _location_matches("Noida, Uttar Pradesh", "Delhi")
+    assert ok_ncr and metro_hit
+    ok_bad, _ = _location_matches("Mumbai, Maharashtra", "Delhi")
+    assert not ok_bad
+
+    # 23-posting snapshot -> Inconclusive outlook, Low skills confidence, simplified salary text
+    small_analysis = MarketAnalysis(
+        total_fetched=35,
+        total_after_dedupe=35,
+        prefilter_excluded=8,
+        llm_irrelevant_excluded=4,
+        relevant_count=23,
+        relevant_posting_ids=[str(i) for i in range(23)],
+        posted_last_7d_pct=50.0,
+        posted_last_14d_pct=80.0,
+        posted_last_30d_pct=100.0,
+        top_employers=[EmployerStat(company="Acme", count=3)],
+        distinct_employers=15,
+        salary_band=SalaryBand(
+            currency="INR", period="year", median=None, p25=None, p75=None, disclosure_rate=3 / 23, n_with_salary=3
+        ),
+        top_skills=skills,
+    )
+    state = initial_state(HiringRequest(role="Java Developer", location="Delhi", country_code="in"))
+    state["analysis"] = small_analysis
+    with patch("scout.nodes.brief.get_llm", side_effect=RuntimeError("use fallback")):
+        out = write_brief(state)
+
+    brief: MarketBrief = out["brief"]
+    assert brief.hiring_outlook.rating == "Inconclusive"
+    assert brief.insights[2].confidence == "Low"  # weak skill signal (< 5 postings)
+    assert brief.recommendations.top_skills == ["Java", "SQL"]
+    assert "Only 3 of 23 postings disclose pay; at least 5 are needed for a range." in brief.insights[1].finding
+    assert any("Excluded 12 of 35" in a for a in brief.run_notes.assumptions)

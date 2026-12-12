@@ -93,17 +93,22 @@ class MarketAnalysis(BaseModel):
 
     total_fetched: int = 0
     total_after_dedupe: int = 0
+    prefilter_excluded: int = 0
+    llm_irrelevant_excluded: int = 0
+    location_excluded: int = 0
     relevant_count: int = 0
     relevant_posting_ids: list[str] = Field(default_factory=list)
     posted_last_7d_pct: float = 0.0
     posted_last_14d_pct: float = 0.0
     posted_last_30d_pct: float = 0.0
+    query_max_days_old: int = 30
     top_employers: list[EmployerStat] = Field(default_factory=list)
     distinct_employers: int = 0
     salary_band: SalaryBand | None = None
     outliers_dropped: int = 0
     predicted_salaries_excluded: int = 0
     top_skills: list[SkillStat] = Field(default_factory=list)
+    validation_warnings: list[str] = Field(default_factory=list)
 
 
 class Insight(BaseModel):
@@ -126,7 +131,7 @@ class Recommendations(BaseModel):
 class HiringOutlook(BaseModel):
     """Rule-derived hiring difficulty rating with an LLM-written one-line reason."""
 
-    rating: Literal["Favourable", "Competitive", "Hard to fill"]
+    rating: Literal["Favourable", "Competitive", "Hard to fill", "Inconclusive"]
     reason: str
 
 
