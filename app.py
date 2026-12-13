@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 import json
+import sys
 import uuid
+from pathlib import Path
+
+# Ensure src/ is importable on platforms like Streamlit Community Cloud
+_SRC_DIR = str(Path(__file__).resolve().parent / "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
 
 import streamlit as st
 from langgraph.types import Command
